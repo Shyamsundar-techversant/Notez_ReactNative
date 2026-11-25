@@ -17,6 +17,16 @@ export const styles = StyleSheet.create({
     color: theme.colors.text,
     marginVertical: theme.spacing.md,
   },
+  searchInput: {
+    backgroundColor: theme.colors.surface,
+    color: theme.colors.text,
+    fontSize: theme.fontSize.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.sm,
+    padding: theme.spacing.sm,
+    marginBottom: theme.spacing.md,
+  },
   listContent: {
     paddingBottom: theme.spacing.lg,
   },
