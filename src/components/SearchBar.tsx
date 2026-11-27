@@ -1,7 +1,7 @@
 import React from 'react';
 import { TextInput } from 'react-native';
-import { styles } from './style';
-import { theme } from './theme';
+import { styles } from '../../style';
+import { theme } from '../../theme';
 
 type SearchBarProps = {
   value: string;

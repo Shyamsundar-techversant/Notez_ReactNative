@@ -5,7 +5,7 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { TextInput } from 'react-native';
-import SearchBar from '../SearchBar';
+import SearchBar from '../src/components/SearchBar';
 
 test('shows the search value and forwards typed text', async () => {
   const onChangeText = jest.fn();

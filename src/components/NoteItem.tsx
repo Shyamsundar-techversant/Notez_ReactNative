@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { View, Text, Pressable, FlatList } from 'react-native';
-import { styles } from './style';
+import { styles } from '../../style';
 
 export type Note = {
   id: string;

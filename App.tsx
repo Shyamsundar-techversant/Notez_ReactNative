@@ -5,17 +5,22 @@
 import React, { useState } from 'react';
 import { FlatList, Text, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { styles } from './style';
-import NoteForm from './NoteForm';
-import NoteItem, { Note } from './NoteItem';
+import { styles } from './style';  
+import NoteForm from './src/components/NoteForm.tsx';
+import NoteItem, { Note } from './src/components/NoteItem.tsx';
+import SearchBar from './src/components/SearchBar.tsx';
 
 export default function App() {
   // 1. STATE
   const [notes, setNotes] = useState<Note[]>([]);                  // the array of notes
+  const [searchText, setSearchText] = useState('');                // what is typed in the search bar
   const [text, setText] = useState('');                            // what is typed in the input
   const [editingId, setEditingId] = useState<string | null>(null); // id of the note being edited
   const [modalVisible, setModalVisible] = useState(false);         // is the modal open?
   const [error, setError] = useState('');                          // validation message ('' = no error)
+  const filteredNotes = notes.filter(note =>
+    note.text.toLowerCase().includes(searchText.trim().toLowerCase()),
+  );
 
   // 2. OPEN the modal to add a new note
   const handleOpenAdd = () => {
@@ -75,13 +80,15 @@ export default function App() {
     <SafeAreaView style={styles.container}>
       {/* Parent FlatList: everything on the screen scrolls inside it */}
       <FlatList
-        data={notes}
+        data={filteredNotes}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
         // The header (title + button) is wrapped inside the parent list
         ListHeaderComponent={
           <>
             <Text style={styles.title}>My Notes</Text>
+
+            <SearchBar value={searchText} onChangeText={setSearchText} />
 
             <Pressable
               style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
@@ -92,7 +99,9 @@ export default function App() {
           </>
         }
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No notes yet. Tap "New note" to add one.</Text>
+          <Text style={styles.emptyText}>
+            {notes.length === 0 ? 'No notes yet. Tap "New note" to add one.' : 'No matching notes.'}
+          </Text>
         }
         renderItem={({ item }) => (
           <NoteItem note={item} onEdit={handleEdit} onDelete={handleDelete} />

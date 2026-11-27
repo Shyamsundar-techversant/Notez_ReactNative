@@ -4,8 +4,8 @@
 
 import React from 'react';
 import { Modal, View, TextInput, Text, Pressable } from 'react-native';
-import { styles } from './style';
-import { theme } from './theme';
+import { styles } from '../../style';
+import { theme } from '../../theme';
 
 type NoteFormProps = {
   visible: boolean;                   // true = modal is open
