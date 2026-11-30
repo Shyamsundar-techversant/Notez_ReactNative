@@ -2,7 +2,7 @@
 // The add / edit form, shown inside a Modal (a popup on top of the screen).
 // App.tsx controls it with props.
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Modal, View, TextInput, Text, Pressable } from 'react-native';
 import { styles } from '../../style';
 import { theme } from '../../theme';
@@ -26,6 +26,14 @@ export default function NoteForm({
   onSave,
   onCancel,
 }: NoteFormProps) {
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+
+  useEffect(() => {
+    if (visible && !isEditing && value === '') {
+      inputRef.current?.focus();
+    }
+  }, [visible, isEditing, value]);
+
   return (
     <Modal
       visible={visible}
@@ -38,6 +46,7 @@ export default function NoteForm({
           <Text style={styles.modalTitle}>{isEditing ? 'Edit note' : 'New note'}</Text>
 
           <TextInput
+            ref={inputRef}
             style={[styles.input, error !== '' && styles.inputError]}
             placeholder="Write a note..."
             placeholderTextColor={theme.colors.textMuted}

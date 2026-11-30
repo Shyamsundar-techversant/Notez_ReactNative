@@ -13,6 +13,9 @@ jest.mock('react-native', () => {
       props,
       typeof props.children === 'function' ? props.children({ pressed: false }) : props.children,
     );
+  const TestTextInput = ReactLib.forwardRef((props: any, ref: any) =>
+    ReactLib.createElement('TextInput', { ...props, ref }),
+  );
   const TestFlatList = (props: any) => ReactLib.createElement(
     'FlatList',
     props,
@@ -34,7 +37,7 @@ jest.mock('react-native', () => {
     Pressable: createComponent('Pressable'),
     StyleSheet: { create: (styles: any) => styles },
     Text: createComponent('Text'),
-    TextInput: createComponent('TextInput'),
+    TextInput: TestTextInput,
     View: createComponent('View'),
   };
 });
@@ -72,6 +75,41 @@ const addNote = async (renderer: ReturnType<typeof ReactTestRenderer.create>, te
     findButton(renderer, 'Save')!.props.onPress();
   });
 };
+
+test('keeps the note input focused after adding a note', async () => {
+  const focus = jest.fn();
+  let renderer: ReturnType<typeof ReactTestRenderer.create>;
+
+  await ReactTestRenderer.act(async () => {
+    renderer = ReactTestRenderer.create(<App />, {
+      createNodeMock: element => element.type === 'TextInput' ? { focus } : {},
+    });
+  });
+
+  await ReactTestRenderer.act(async () => {
+    findButton(renderer!, '+ New note')!.props.onPress();
+  });
+  focus.mockClear();
+
+  const input = renderer!.root
+    .findAllByType(TextInput)
+    .find(item => item.props.placeholder === 'Write a note...');
+  await ReactTestRenderer.act(async () => {
+    input!.props.onChangeText('First note');
+  });
+
+  await ReactTestRenderer.act(async () => {
+    findButton(renderer!, 'Save')!.props.onPress();
+  });
+
+  const savedInput = renderer!.root
+    .findAllByType(TextInput)
+    .find(item => item.props.placeholder === 'Write a note...');
+  expect(savedInput).toBeDefined();
+  expect(savedInput!.props.value).toBe('');
+  expect(focus).toHaveBeenCalled();
+  expect(renderer!.root.findAllByType(FlatList)[0].props.data).toHaveLength(1);
+});
 
 test('filters notes by partial text without case sensitivity', async () => {
   let renderer: ReturnType<typeof ReactTestRenderer.create>;

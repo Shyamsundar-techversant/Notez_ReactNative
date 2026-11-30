@@ -65,7 +65,10 @@ export default function App() {
     } else {
       // Add: put the new note at the top of the array
       const newNote: Note = { id: Date.now().toString(), text: trimmed };
-      setNotes([newNote, ...notes]);
+      setNotes(previousNotes => [newNote, ...previousNotes]);
+      setText('');
+      setError('');
+      return;
     }
 
     handleClose();
