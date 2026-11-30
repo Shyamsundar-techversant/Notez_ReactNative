@@ -111,6 +111,25 @@ test('keeps the note input focused after adding a note', async () => {
   expect(renderer!.root.findAllByType(FlatList)[0].props.data).toHaveLength(1);
 });
 
+test('does not create an empty note', async () => {
+  let renderer: ReturnType<typeof ReactTestRenderer.create>;
+
+  await ReactTestRenderer.act(async () => {
+    renderer = ReactTestRenderer.create(<App />);
+  });
+  await ReactTestRenderer.act(async () => {
+    findButton(renderer!, '+ New note')!.props.onPress();
+  });
+  await ReactTestRenderer.act(async () => {
+    findButton(renderer!, 'Save')!.props.onPress();
+  });
+
+  expect(renderer!.root.findAllByType(FlatList)[0].props.data).toHaveLength(0);
+  expect(renderer!.root.findAllByType(Text).some(text =>
+    text.props.children === 'Note cannot be empty. Please write something.',
+  )).toBe(true);
+});
+
 test('filters notes by partial text without case sensitivity', async () => {
   let renderer: ReturnType<typeof ReactTestRenderer.create>;
 
