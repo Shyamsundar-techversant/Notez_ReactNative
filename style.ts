@@ -88,6 +88,31 @@ export const styles = StyleSheet.create({
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
+  undoBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: theme.colors.text,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+    marginHorizontal: theme.spacing.md,
+    marginTop: 0,
+    elevation: 2,
+  },
+  undoText: {
+    color: theme.colors.surface,
+    fontSize: theme.fontSize.md,
+  },
+  undoButton: {
+    paddingVertical: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.sm,
+  },
+  undoButtonText: {
+    color: theme.colors.surface,
+    fontSize: theme.fontSize.sm,
+    fontWeight: '700',
+  },
   formButtons: {
     flexDirection: 'row',
     justifyContent: 'flex-end',

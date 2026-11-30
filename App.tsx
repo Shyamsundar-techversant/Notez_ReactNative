@@ -2,8 +2,8 @@
 // The "parent" component. It owns the data (state) and passes it down as props.
 // One parent FlatList wraps the whole screen: title + button (header) and the notes.
 
-import React, { useState } from 'react';
-import { FlatList, Text, Pressable } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { FlatList, Text, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from './style';  
 import NoteForm from './src/components/NoteForm.tsx';
@@ -18,9 +18,17 @@ export default function App() {
   const [editingId, setEditingId] = useState<string | null>(null); // id of the note being edited
   const [modalVisible, setModalVisible] = useState(false);         // is the modal open?
   const [error, setError] = useState('');                          // validation message ('' = no error)
+  const [lastDeleted, setLastDeleted] = useState<{ note: Note; index: number } | null>(null);
   const filteredNotes = notes.filter(note =>
     note.text.toLowerCase().includes(searchText.trim().toLowerCase()),
   );
+
+  useEffect(() => {
+    if (!lastDeleted) return;
+
+    const timeoutId = setTimeout(() => setLastDeleted(null), 4000);
+    return () => clearTimeout(timeoutId);
+  }, [lastDeleted]);
 
   // 2. OPEN the modal to add a new note
   const handleOpenAdd = () => {
@@ -72,10 +80,31 @@ export default function App() {
 
   // 6. DELETE: keep every note except the one with this id
   const handleDelete = (id: string) => {
-    setNotes(notes.filter(n => n.id !== id));
+    const deletedIndex = notes.findIndex(note => note.id === id);
+    if (deletedIndex === -1) return;
+
+    setLastDeleted({ note: notes[deletedIndex], index: deletedIndex });
+    setNotes(previousNotes => previousNotes.filter(n => n.id !== id));
   };
 
-  // 7. SCREEN
+  // 7. UNDO: put the most recently deleted note back in its original position
+  const handleUndo = () => {
+    if (!lastDeleted) return;
+
+    setNotes(previousNotes => {
+      if (previousNotes.some(note => note.id === lastDeleted.note.id)) return previousNotes;
+
+      const index = Math.min(lastDeleted.index, previousNotes.length);
+      return [
+        ...previousNotes.slice(0, index),
+        lastDeleted.note,
+        ...previousNotes.slice(index),
+      ];
+    });
+    setLastDeleted(null);
+  };
+
+  // 8. SCREEN
   return (
     <SafeAreaView style={styles.container}>
       {/* Parent FlatList: everything on the screen scrolls inside it */}
@@ -87,6 +116,18 @@ export default function App() {
         ListHeaderComponent={
           <>
             <Text style={styles.title}>My Notes</Text>
+
+            {lastDeleted && (
+              <View testID="undoBanner" style={styles.undoBanner}>
+                <Text style={styles.undoText}>Note deleted</Text>
+                <Pressable
+                  onPress={handleUndo}
+                  style={({ pressed }) => [styles.undoButton, pressed && styles.pressed]}
+                >
+                  <Text style={styles.undoButtonText}>Undo</Text>
+                </Pressable>
+              </View>
+            )}
 
             <SearchBar value={searchText} onChangeText={setSearchText} />
 
